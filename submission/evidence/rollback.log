@@ -1,0 +1,4 @@
+$ python src/run.py rollback --to-version 2 --reason tool_error_rate 100% sau override, doi order_id thanh orderId --ticket INC-1001
+Đã rollback: production -> v2 (release rel-3ef41cf9dd)
+exit=0
+rollback_seconds=2.9

@@ -44,49 +44,65 @@
 
 ## 4. CP3 — Eval gate
 
-- Lần INCONCLUSIVE: lệnh, kết quả, lý do:
-- Lần thử với bundle `scratch/`: lệnh, kết quả, check nào hỏng/đạt:
-- INCONCLUSIVE khác FAIL thế nào, vì sao không được coi là PASS:
-- Vì sao `score_drop` so với baseline:
+- Lần INCONCLUSIVE: lệnh, kết quả, lý do: `python src/run.py gate --baseline submission/reports/eval-v1-417e8368.json --candidate submission/reports/eval-v1-limit10.json` → `INCONCLUSIVE` (exit 2), lý do `candidate: n=10 < min_samples=15`. Log: `submission/evidence/gate-inconclusive.log`.
+- Lần thử với bundle `scratch/`: lệnh, kết quả, check nào hỏng/đạt: `scratch/v1-temp.yaml` là v1 với `temperature` 0.2 → 0.9. `gate --baseline eval-v1-417e8368.json --candidate eval-v1-temp-a20cae0b.json` → `FAIL` (exit 1). Chỉ `score_drop` hỏng (0.100 > 0.02; score 71.7% → 61.7%). Đạt: `json_valid_rate` 0.95, `tool_error_rate` 0.0, `p95_latency_ratio` 1.006, `cost_ratio` 1.0. Log: `submission/evidence/gate-temperature.log`.
+- INCONCLUSIVE khác FAIL thế nào, vì sao không được coi là PASS: FAIL là đủ bằng chứng và thấy candidate không đạt. INCONCLUSIVE là chưa đủ bằng chứng để kết luận theo hướng nào. Không được coi là PASS vì số liệu thiếu có thể lệch: ở `rel-ee0f2836e3` judge chỉ chấm 13/20 ticket, score v1 hiện 76.9% trong khi chấm đủ là 71.7%.
+- Vì sao `score_drop` so với baseline: Để bắt trường hợp tụt so với bản đang chạy dù điểm tuyệt đối trông vẫn chấp nhận được. Hotfix v3 đạt 71.7%, bằng đúng baseline v1 từng chạy production, nhưng thấp hơn v2 13.3 điểm nên bị chặn.
 
 ## 5. CP4 — Candidate và phát hành
 
-- Bạn sửa gì trong `v2.yaml`, nhắm vào điểm yếu nào ở CP2:
+- Bạn sửa gì trong `v2.yaml`, nhắm vào điểm yếu nào ở CP2: Nhắm vào `escalate` (55%, 8 ticket chuyển cấp thừa). Thêm vào prompt: luật `escalate` (chỉ `true` khi ticket là P1) và định nghĩa P1, P2, P3. Model, params và tools giữ nguyên v1. Digest `sha256:57c967eae5bc73de`.
 - Metric v1 → v2 (bảng):
 
 | Metric | v1 | v2 |
 |---|---|---|
-| score | | |
-| category / priority / escalate | | |
-| p95 latency | | |
-| cost / item | | |
+| score | 71.7% | 85.0% |
+| category / priority / escalate | 80% / 80% / 55% | 80% / 90% / 85% |
+| p95 latency | 1074 ms | 1116 ms |
+| cost / item | $0.000064 | $0.000080 |
 
-- Đánh đổi cost/latency so với giới hạn trong policy:
+- Đánh đổi cost/latency so với giới hạn trong policy: Prompt dài hơn làm cost tăng ×1.25 (giới hạn 2.0) và p95 tăng ×1.039 (giới hạn 1.3). `escalate` tăng 30 điểm và `priority` tăng 10 điểm, `category` không đổi vì không sửa phần đó.
 - Release `paused` (judge-timeout) và `promoted`: release id, đường dẫn evidence:
-- Link PR có check `eval-gate` xanh:
-- So sánh trace v1 và v2 trên cùng một ticket (trace id):
+  - `rel-ee0f2836e3`: `paused` (judge coverage 65%), `submission/reports/rel-ee0f2836e3-{baseline,candidate,gate}.json`
+  - `rel-d55680ce59`: `promoted`, `submission/reports/rel-d55680ce59-{baseline,candidate,gate}.json`
+- Link PR có check `eval-gate` xanh: https://github.com/TrungHieuPh/K5-Track2-DAY26-PhanTrungHieu-2A202603763-LLMOps-AgentOps-Release-Observability/pull/1 (ảnh `submission/evidence/cp4-pr-green.png`)
+- So sánh trace v1 và v2 trên cùng một ticket (trace id): Ticket T001: v1 `59a7d8fb67edabe517dac1507ac6adc1` trả `escalate=true` (sai), v2 `f5f68801ca235d69b492a3c1015db1a8` đúng. Ticket T006: v1 `fc987e1273ecdcab3c88389097caa1b7`, v2 `aabeaf0b04e94eb41b91a4fd06831b06`. Ảnh: `submission/evidence/cp4-v1-v2-T001.png`.
 
 ## 6. CP5 — Báo cáo sự cố hotfix
 
 - **Timeline** (giờ, sự kiện, release id): hotfix → gate chặn → override → phát hiện regression → rollback:
-- **Thay đổi trong hotfix** (`diff` với v2):
-- **Nguyên nhân gốc** và chuỗi bằng chứng: trường bị đổi → biểu hiện trong trace (≥ 2 trace id) → check gate hỏng (giá trị so với ngưỡng):
-- **Nếu policy chỉ có ngưỡng tuyệt đối**, lỗi này có bị bắt không? (dẫn số):
-- **Override:** reason, ticket. Override nên được kiểm soát thế nào:
-- **Rollback:** lệnh, thời gian thực hiện, vì sao nhanh hơn rollback code:
-- **Phòng ngừa:** bạn sẽ đổi gì trong policy/quy trình:
-- Link PR có check `eval-gate` đỏ:
+
+| Giờ (GMT+7, 12/12/2026) | Sự kiện | Release id |
+|---|---|---|
+| 21:15 | v2 lên production | `rel-d55680ce59` |
+| 21:16:07 | Hotfix v3 bị gate chặn | `rel-3a87b1976b` (`blocked`) |
+| 21:16:22 | Override khẩn cấp đưa v3 lên production | `rel-135ade17d1` (`override-promoted`) |
+| sau override | `eval --label production` thấy tool_error 100% | `submission/evidence/eval-production-after-override.log` |
+| 21:16:31 | Rollback về v2 | `rel-3ef41cf9dd` (`rolled-back`) |
+
+- **Thay đổi trong hotfix** (`diff` với v2): Chỉ trường `tools` khác: tham số của `lookup_order` đổi từ `order_id` thành `orderId`. Commit message: "Đồng bộ naming camelCase theo Order API v2". Digest `sha256:a0e20b5edf48eb8b`. Log: `submission/evidence/hotfix-diff.log`.
+- **Nguyên nhân gốc** và chuỗi bằng chứng: trường bị đổi → biểu hiện trong trace (≥ 2 trace id) → check gate hỏng (giá trị so với ngưỡng): Backend vẫn yêu cầu `order_id`, nên đổi tên thành `orderId` làm 15/15 ticket cần tra cứu bị lỗi tool (`400 Bad Request: missing required parameter 'order_id'`). Không có kết quả tra cứu thì model gán `priority` sai nhiều hơn (90% → 50%) và latency tăng khoảng 1 giây.
+  - T001: trace v3 `077a13fcbe430f26e62976f670bcd75d` (tool error, priority `P3` thay vì `P2`, 2071 ms), trace v2 cùng ticket `f5f68801ca235d69b492a3c1015db1a8` (đúng, 1051 ms).
+  - T025: trace v3 `30b3164c7e56c0698766654a7c55c78e` (priority `P1` thay vì `P2`), trace v2 `238272bf8e8f62054659c15a7d171647`.
+  - Check hỏng: `tool_error_rate` 1.00 > 0.05; `score_drop` 0.133 > 0.02; `p95_latency_ratio` 1.91 > 1.3. Đạt: `json_valid_rate` 0.95, `cost_ratio` 1.0.
+  - Tác động: v3 ở production vài giây trong lab, điểm giảm 85.0% → 71.7%.
+- **Nếu policy chỉ có ngưỡng tuyệt đối**, lỗi này có bị bắt không? (dẫn số): Có, nhờ `tool_error_rate_max` = 0.05 (đo được 1.00). Nhưng `json_valid_rate` 0.95 vẫn đạt, và phần điểm tụt 13.3 điểm cùng latency ×1.91 chỉ check tương đối mới thấy. Nếu policy tuyệt đối không có ngưỡng tool error thì lỗi này lọt.
+- **Override:** reason, ticket. Override nên được kiểm soát thế nào: `emergency-promotion-v1`, reason "Sales yeu cau phat hanh hotfix ngay trong dem", ticket `INC-1001`. Override nên cần người thứ hai duyệt, có thời hạn tự hết hiệu lực, và không được bỏ qua check an toàn như `tool_error_rate`. Policy hiện tại chưa có ba điều này.
+- **Rollback:** lệnh, thời gian thực hiện, vì sao nhanh hơn rollback code: `python src/run.py rollback --to-version 2 --reason "..." --ticket INC-1001`, mất 2.9 giây (đo trong `submission/evidence/rollback.log`). Chỉ cần registry, version cũ và quyền dời nhãn. Nhanh hơn rollback code vì không revert commit, không build, không eval hay deploy lại: v2 vẫn nguyên trong registry, chỉ nhãn `production` trỏ lại.
+- **Phòng ngừa:** bạn sẽ đổi gì trong policy/quy trình: Thêm contract test so tool schema trong bundle với schema backend trước khi chạy eval; không cho override khi `tool_error_rate` hỏng; bắt buộc hai người duyệt override; cảnh báo `tool_error_rate` trên production.
+- Link PR có check `eval-gate` đỏ: (điền link PR `cp5-hotfix`; ảnh `submission/evidence/cp5-pr-red.png`)
 
 ## 7. Bonus (bỏ trống nếu không làm)
 
-- B1 — Canary: test bạn tự viết kiểm tra điều gì; vì sao hash ổn định theo session_id vẫn chưa đủ:
-- B2 — Drift: PSI, mức cảnh báo, metric production trên dữ liệu cao điểm thay đổi thế nào, ngưỡng cảnh báo đề xuất:
+- B1 — Canary: test bạn tự viết kiểm tra điều gì; vì sao hash ổn định theo session_id vẫn chưa đủ: `tests/test_my_canary.py` kiểm tra: (1) tăng tỉ lệ 5% → 25% → 50% → 100% không đổi cohort của session đã gán; (2) `abort` trả đúng danh sách canary để drain, session cũ giữ nguyên, session mới đi stable. Hash chỉ cho số bucket cố định; nếu mỗi lượt lại so bucket với tỉ lệ hiện tại thì session có bucket 10 đang stable ở 5% sẽ nhảy sang canary ở 25%. Vì vậy phải lưu kết quả gán.
+- B2 — Drift: PSI, mức cảnh báo, metric production trên dữ liệu cao điểm thay đổi thế nào, ngưỡng cảnh báo đề xuất: PSI = 0.3526 → `drift` (`giao_tre` 35% → 57.5%, `sai_dia_chi` 40% → 17.5%). Cùng bundle v2, score 85.0% → 83.3%, category 80% → 75%, priority 90% → 85%, escalate 85% → 90% (`submission/reports/eval-v2-peak.json`). Với 20 ticket, một ticket đã là 5 điểm, nên chưa đủ kết luận chất lượng giảm. Đề xuất: cảnh báo khi PSI > 0.2 trên cửa sổ ít nhất 200 ticket và kéo dài 2 cửa sổ liên tiếp; PSI 0.1–0.2 chỉ theo dõi; chỉ báo khẩn khi score cũng giảm quá 2 điểm.
 
 ## 8. Khó khăn và cách xử lý
 
 - Lỗi đã gặp (log đã che key), nguyên nhân, cách xử lý:
   - Public key của Langfuse có dạng `cmx...` chứ không phải `pk-lf-...` như `.env.example`, dễ nhầm với Project ID. Đã kiểm tra bằng `auth_check()` và nhận `True`.
   - Lần chạy CP1 đầu dùng sai tên trace, tag và metadata so với CHECKPOINTS.md (`hello-agent-run`). Script vẫn chạy hết vì chỉ kiểm tra giá trị khác rỗng. Đã sửa và chạy lại.
+  - Máy không có GitHub CLI (`gh`), nên tạo Pull Request bằng giao diện web.
 
 ## 9. Tự đánh giá
 
@@ -95,5 +111,5 @@
 
 ## 10. Tài liệu tham khảo
 
-- Tài liệu đã dùng:
-- Công cụ AI đã dùng, dùng cho phần nào: Claude Code: hướng dẫn các bước, gợi ý và kiểm tra code CP1, CP2, đối chiếu trace trên Langfuse, soạn nháp báo cáo.
+- Tài liệu đã dùng: `README.md`, `CHECKPOINTS.md`, `RULES.md`, `RUBRIC.md`, `release/policy.yaml` trong repo; tài liệu Langfuse (langfuse.com/docs).
+- Công cụ AI đã dùng, dùng cho phần nào: Claude Code: hướng dẫn các bước, gợi ý và kiểm tra code CP1, CP2; viết code CP3, CP4, bonus và `v2.yaml`; chạy các lệnh CP3–CP5; đối chiếu trace trên Langfuse, soạn nháp báo cáo.

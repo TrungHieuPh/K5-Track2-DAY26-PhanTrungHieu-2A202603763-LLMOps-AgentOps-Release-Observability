@@ -9,10 +9,28 @@
       "commit_message": "v1 baseline production",
       "created_at": "2026-12-12T14:09:18+00:00",
       "langfuse_version": 1
+    },
+    {
+      "version": 2,
+      "digest": "sha256:57c967eae5bc73de",
+      "bundle_path": "release/bundles/v2.yaml",
+      "model": "logix-mini",
+      "commit_message": "v2: thêm luật escalate và priority để giảm chuyển cấp thừa (v1 escalate_acc 55%)",
+      "created_at": "2026-12-12T14:15:44+00:00",
+      "langfuse_version": 2
+    },
+    {
+      "version": 3,
+      "digest": "sha256:a0e20b5edf48eb8b",
+      "bundle_path": "release/bundles/v3-hotfix.yaml",
+      "model": "logix-mini",
+      "commit_message": "Đồng bộ naming camelCase theo Order API v2",
+      "created_at": "2026-12-12T14:16:06+00:00",
+      "langfuse_version": 3
     }
   ],
   "labels": {
-    "production": 1
+    "production": 2
   },
   "label_history": [
     {
@@ -21,6 +39,27 @@
       "to": 1,
       "at": "2026-12-12T14:09:19+00:00",
       "reason": "bootstrap"
+    },
+    {
+      "label": "production",
+      "from": 1,
+      "to": 2,
+      "at": "2026-12-12T14:15:51+00:00",
+      "reason": "promoted rel-d55680ce59"
+    },
+    {
+      "label": "production",
+      "from": 2,
+      "to": 3,
+      "at": "2026-12-12T14:16:22+00:00",
+      "reason": "override-promoted rel-135ade17d1: Sales yeu cau phat hanh hotfix ngay trong dem (INC-1001)"
+    },
+    {
+      "label": "production",
+      "from": 3,
+      "to": 2,
+      "at": "2026-12-12T14:16:30+00:00",
+      "reason": "rollback: tool_error_rate 100% sau override, doi order_id thanh orderId (INC-1001)"
     }
   ]
 }
