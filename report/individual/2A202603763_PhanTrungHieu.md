@@ -90,7 +90,7 @@
 - **Override:** reason, ticket. Override nên được kiểm soát thế nào: `emergency-promotion-v1`, reason "Sales yeu cau phat hanh hotfix ngay trong dem", ticket `INC-1001`. Override nên cần người thứ hai duyệt, có thời hạn tự hết hiệu lực, và không được bỏ qua check an toàn như `tool_error_rate`. Policy hiện tại chưa có ba điều này.
 - **Rollback:** lệnh, thời gian thực hiện, vì sao nhanh hơn rollback code: `python src/run.py rollback --to-version 2 --reason "..." --ticket INC-1001`, mất 2.9 giây (đo trong `submission/evidence/rollback.log`). Chỉ cần registry, version cũ và quyền dời nhãn. Nhanh hơn rollback code vì không revert commit, không build, không eval hay deploy lại: v2 vẫn nguyên trong registry, chỉ nhãn `production` trỏ lại.
 - **Phòng ngừa:** bạn sẽ đổi gì trong policy/quy trình: Thêm contract test so tool schema trong bundle với schema backend trước khi chạy eval; không cho override khi `tool_error_rate` hỏng; bắt buộc hai người duyệt override; cảnh báo `tool_error_rate` trên production.
-- Link PR có check `eval-gate` đỏ: (điền link PR `cp5-hotfix`; ảnh `submission/evidence/cp5-pr-red.png`)
+- Link PR có check `eval-gate` đỏ: https://github.com/TrungHieuPh/K5-Track2-DAY26-PhanTrungHieu-2A202603763-LLMOps-AgentOps-Release-Observability/pull/2 (check hỏng ở bước "Eval gate cho các bundle trong PR", exit code 1; ảnh `submission/evidence/cp5-pr-red.png`)
 
 ## 7. Bonus (bỏ trống nếu không làm)
 
