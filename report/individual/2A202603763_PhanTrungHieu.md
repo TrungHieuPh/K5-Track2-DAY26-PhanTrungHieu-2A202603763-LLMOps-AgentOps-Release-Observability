@@ -20,7 +20,7 @@
 | Example | Trace id | Nội dung | Ảnh |
 |---|---|---|---|
 | 1 | `73dd7db83a81ec778dc67c9cf6a1f9a9` | span tool `say_hello` | `submission/evidence/cp1-ex1-tool.png` |
-| 2 | `dbf57f921dfedd94dc86209cdd4e37fc` | tên `hello-agent-request`, tag `google-adk`, `cookbook`, metadata `example=named-trace` | `submission/evidence/cp1-ex2-named.png` |
+| 2 | `dbf57f921dfedd94dc86209cdd4e37fc` | tên `hello-agent-request`, tag `google-adk`, `cookbook`, metadata `example=named-trace` | `submission/evidence/cp1-ex2-named.png` (tag), `cp1-ex2-name-list.png` (tên) |
 | 3 | `817d2032aa5c6beb076b13415790aaee` | pipeline `research-pipeline`, span riêng `researcher` và `writer` | `submission/evidence/cp1-ex3-pipeline.png` |
 | 4 | `b28d93ea62893b59f04430026f4d7e3c` | `adk-request` có score `user-feedback` = 1 (NUMERIC) | `submission/evidence/cp1-ex4-score.png` |
 
@@ -66,7 +66,7 @@
   - `rel-ee0f2836e3`: `paused` (judge coverage 65%), `submission/reports/rel-ee0f2836e3-{baseline,candidate,gate}.json`
   - `rel-d55680ce59`: `promoted`, `submission/reports/rel-d55680ce59-{baseline,candidate,gate}.json`
 - Link PR có check `eval-gate` xanh: https://github.com/TrungHieuPh/K5-Track2-DAY26-PhanTrungHieu-2A202603763-LLMOps-AgentOps-Release-Observability/pull/1 (ảnh `submission/evidence/cp4-pr-green.png`)
-- So sánh trace v1 và v2 trên cùng một ticket (trace id): Ticket T001: v1 `59a7d8fb67edabe517dac1507ac6adc1` trả `escalate=true` (sai), v2 `f5f68801ca235d69b492a3c1015db1a8` đúng. Ticket T006: v1 `fc987e1273ecdcab3c88389097caa1b7`, v2 `aabeaf0b04e94eb41b91a4fd06831b06`. Ảnh: `submission/evidence/cp4-v1-v2-T001.png`.
+- So sánh trace v1 và v2 trên cùng một ticket (trace id): Ticket T001: v1 `59a7d8fb67edabe517dac1507ac6adc1` trả `escalate=true` (sai), v2 `f5f68801ca235d69b492a3c1015db1a8` đúng. Ticket T006: v1 `fc987e1273ecdcab3c88389097caa1b7`, v2 `aabeaf0b04e94eb41b91a4fd06831b06`. Ảnh: `submission/evidence/cp4-v1-v2-T001-v1.png` và `cp4-v1-v2-T001-v2.png`.
 
 ## 6. CP5 — Báo cáo sự cố hotfix
 
