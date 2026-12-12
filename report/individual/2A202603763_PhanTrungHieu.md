@@ -107,7 +107,18 @@
 ## 9. Tự đánh giá
 
 - Điểm tự chấm theo `RUBRIC.md` (C1–C6, bonus):
+  - **C1 (10/10):** Hoàn thành TODO 2–7, đủ 4 trace trên Langfuse khớp đúng tên/tag/metadata/score trong `CHECKPOINTS.md`, có ảnh chụp và giải thích rõ cơ chế OTel context với `run_async()`.
+  - **C2 (15/15):** `compute_digest` lọc đúng `PINNED_FIELDS` và chuẩn hóa thứ tự key; có report baseline v1 (`eval-v1-417e8368.json`), ảnh lọc version, 2 trace minh họa field yếu nhất (`escalate`, 55%) và đã kiểm chứng tính bất biến của version.
+  - **C3 (25/25):** Hoàn thiện `decide`, có đủ log 2 lần chạy `gate` (`INCONCLUSIVE` do `n=10 < 15` và `FAIL` do `score_drop` với `temperature=0.9`), giải thích rõ vì sao `INCONCLUSIVE ≠ PASS` và lý do so với baseline bằng số liệu thực tế.
+  - **C4 (20/20):** `v2.yaml` xử lý trực tiếp điểm yếu `escalate` (55% → 85%, tổng điểm 71.7% → 85.0%), nêu rõ đánh đổi cost (×1.25) và p95 latency (×1.039); audit có đủ `paused` (`rel-ee0f2836e3`) và `promoted` (`rel-d55680ce59`); PR #1 check `eval-gate` xanh và có so sánh trace v1/v2 trên cùng ticket T001.
+  - **C5 (20/20):** Đủ vòng đời `blocked` → `override-promoted` (có reason và `INC-1001`) → `rolled-back` về v2; PR #2 check đỏ; chỉ rõ nguyên nhân gốc từ diff `order_id` → `orderId` kèm 2 trace (T001, T025) và phân tích câu hỏi ngưỡng tuyệt đối bằng số liệu `tool_error_rate` = 1.00.
+  - **C6 (10/10):** Đúng quy ước đặt tên repo và file báo cáo, commit đủ evidence/JSON, ghi nhận cụ thể khó khăn thực tế và tự đánh giá chi tiết.
+  - **Tổng điểm chính tự chấm:** 100/100 *(kỳ vọng thực tế phụ thuộc vào bộ test ẩn của coach cho `compute_digest`, `decide`, `decide_and_record`)*.
+  - **Bonus (10/10):** B1 (5/5) — viết 2 test cho sticky canary khi tăng tỉ lệ và khi `abort`, giải thích rõ vì sao hash thuần chưa đủ; B2 (5/5) — tính PSI = 0.3526 (`drift`), đối chiếu với `eval-v2-peak.json` và đề xuất ngưỡng cảnh báo theo kích thước mẫu.
+
 - Điều bạn học được nhiều nhất:
+  - **Coi toàn bộ config là một release unit bất biến:** Trong hệ thống LLM, đổi một dòng prompt hay đổi tên một tham số tool (`order_id` → `orderId`) có thể làm gãy toàn bộ luồng như lỗi code. Đóng gói và băm nội dung (`digest`) giúp biết chính xác production đang chạy gì và rollback trong vài giây mà không cần build lại.
+  - **Giá trị của ngưỡng tương đối và trạng thái `INCONCLUSIVE`:** Nếu chỉ nhìn điểm tuyệt đối (71.7% của v3 bằng đúng v1) hoặc bỏ qua độ phủ chấm điểm (`judge coverage` 65%), rất dễ đưa bản hồi quy lên production. Eval gate kết hợp với trace từng request trên Langfuse giúp nối thẳng từ metric tổng xuống nguyên nhân gốc ở mức tool/span.
 
 ## 10. Tài liệu tham khảo
 
